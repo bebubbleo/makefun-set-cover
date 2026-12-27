@@ -39,13 +39,15 @@ def solve_one(U, sets):
     full_r=full & ~redundant
     # greedy ub on full_r
     rng=random.Random(7); best=[10**9]
-    for trial in range(20):
+    for trial in range(8):
         unc=full_r; cnt=0
         if trial: rng.shuffle(masks)
         while unc:
             bm=max(masks,key=lambda m:(m&unc).bit_count()); unc&=~bm; cnt+=1
         best[0]=min(best[0],cnt)
     maxcov=max((m&full_r).bit_count() for m in masks)
+    if best[0] <= -(-full_r.bit_count()//maxcov):
+        return best[0]
     memo={}
     def search(unc,chosen):
         if not unc:
