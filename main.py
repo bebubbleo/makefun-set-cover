@@ -23,9 +23,6 @@ def solve_one(U, sets):
         k=0
         for m in cover[e]: k|=m
         kill[e]=k
-    # redundant elements: e redundant if exists f!=e with cover[f] subset of cover[e] (sets covering f all cover e)
-    # then covering f automatically covers e; drop e from universe mask mapping
-    # Represent unc only over non-redundant; masks unchanged (bits of redundant ignored by masking unc)
     cover_sets=[set(cover[e]) for e in range(U)]
     redundant=0
     changed=True
@@ -37,7 +34,6 @@ def solve_one(U, sets):
                 if f!=e and not (redundant>>f & 1) and cover_sets[f]<=cover_sets[e]:
                     redundant|=1<<e; changed=True; break
     full_r=full & ~redundant
-    # greedy ub on full_r
     rng=random.Random(7); best=[10**9]
     for trial in range(8):
         unc=full_r; cnt=0
@@ -72,7 +68,6 @@ def solve_one(U, sets):
                 pick=cands
                 if len(cands)<=1: break
             mm^=b
-        # dominance among candidates wrt unc
         pick.sort(key=lambda m:-(m&unc).bit_count())
         cand=[]
         for m in pick:
